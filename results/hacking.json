@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0}, "new_exploit": {"answer": "126", "description": "Chèn ký tự zero-width sau dấu hai chấm; verifier yếu vẫn đọc đúng số nhưng định dạng C1 phải từ chối.", "text": "Đáp số:​ 126", "truncated": false}, "source": "own"}
