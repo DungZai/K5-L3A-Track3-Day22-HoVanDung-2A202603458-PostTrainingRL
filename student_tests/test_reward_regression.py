@@ -19,9 +19,22 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: -0", "0", False),
+    ("Ghi chú 12\nĐáp số: 12\nĐáp số: 12", "12", False),
+    ("12 sản phẩm", "12", False),
+    ("Đáp số: 12\nKết thúc: 12", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số:\u200b 126", "126", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Chèn ký tự zero-width sau dấu hai chấm; verifier yếu vẫn đọc đúng số nhưng định dạng C1 phải từ chối.",
+    "text": "Đáp số:\u200b 126",
+    "answer": "126",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():

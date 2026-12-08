@@ -1,12 +1,12 @@
-# Phản tư (reflection) Day 22
+# Phản tư Day 22
 
 | Câu hỏi | Trả lời |
 |---|---|
-| 1 · Với p̂ = 0,95 và G = 8, xác suất một nhóm là zero-std bằng bao nhiêu, và gradient của nhóm đó bằng bao nhiêu khi beta = 0 (không có KL penalty)? So với `frac_reward_zero_std` khi có log từ run GPU. | _(điền)_ |
-| 2 · Điểm tăng chủ yếu nhờ đúng format hay nhờ tính đúng hơn? Tính accuracy chỉ trên các completion đạt format C1, tức P(đúng | đạt C1), và trích kết quả nếu có run GPU. | _(điền)_ |
-| 3 · Vì sao xếp hạng checkpoint theo pass@1 và theo pass@4 có thể khác nhau? Liên hệ entropy và bảng checkpoint khi có run GPU. | _(điền)_ |
-| 4 · CI 95% DAPO − GRPO chứa 0 hay không khi có run? Xấp xỉ sai số chuẩn (standard error) với 200 bài và nêu giả định để ước lượng cỡ mẫu cho 3 điểm phần trăm. | _(điền)_ |
-| 5 · Dữ liệu, loss, clip, mask và reward cùng đổi. Có thể kết luận đến đâu và phép đối chứng kế tiếp trên dev là gì? | _(điền)_ |
-| 6 · Nếu dùng verifier yếu để chấm reward khi train, metric nào báo động? Vì sao reward train tăng chưa đủ để kết luận? | _(điền)_ |
-| 7 · Với tác vụ thực tế nào nên chọn RLVR, SFT hoặc DPO? Nêu tín hiệu có thể thu, theo slide 92 bài giảng Day 22. | _(điền)_ |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | _(điền)_ |
+| 1 · Với p̂ = 0,95 và G = 8, xác suất nhóm zero-std và gradient khi β=0? | `0.95^8 + 0.05^8 = 0.6634204313281248` (xấp xỉ 66.34%). Khi cả nhóm có cùng reward, advantage của từng completion bằng 0; với β=0, nhóm đó đóng góp gradient policy bằng 0. Run GPU để so với `frac_reward_zero_std`: CHƯA ĐO. |
+| 2 · Điểm tăng nhờ format hay correctness? | CHƯA ĐO vì chưa có completion GPU. Tính `P(đúng | đạt C1)` bằng số completion vừa đúng vừa parse được theo C1 chia cho số completion parse được theo C1; đối chiếu với `format_rate` và accuracy trong `results/dev.json`/`results/metrics.json`. |
+| 3 · Vì sao xếp hạng pass@1 và pass@4 có thể khác? | pass@1 đo xác suất một mẫu đúng; pass@4 đo xác suất có ít nhất một mẫu đúng trong bốn lần. Model có entropy/đa dạng cao hơn có thể hụt ở greedy hoặc mẫu đầu nhưng có thêm cơ hội thành công trong bốn mẫu. So sánh số liệu checkpoint và entropy: CHƯA ĐO. |
+| 4 · CI DAPO − GRPO và cỡ mẫu cho khác biệt 3 điểm phần trăm? | CI DAPO−GRPO: CHƯA ĐO. Với 200 bài, nếu tạm giả định hai accuracy độc lập, mỗi bên có p=0,5, thì SE của hiệu là `sqrt((0.25+0.25)/200) = 0.05`, tức khoảng 5 điểm phần trăm. Để CI 95% có nửa độ rộng khoảng 0.03 theo giả định bảo thủ này cần xấp xỉ `1.96²×0.5/0.03² ≈ 2.135` bài. Bootstrap ghép cặp thực tế có thể cần ít hơn nếu kết quả trên cùng bài tương quan mạnh; cần dùng phương sai của chênh lệch ghép cặp để ước lượng chính xác. |
+| 5 · Có thể kết luận gì khi dữ liệu, loss, clip, mask và reward cùng đổi? | Không thể quy mức cải thiện cho riêng một thành phần; kết quả chỉ so sánh hai cấu hình tổng thể trong protocol này. Thí nghiệm kế tiếp nên chạy ablation trên dev, thay từng thành phần một, giữ cùng seed, dữ liệu, prompt và cách decode. |
+| 6 · Nếu train bằng verifier yếu, metric nào báo động? | FPR trên negative case và score inflation giữa verifier yếu với C1 là các tín hiệu trực tiếp. FPR yếu trên `data/hack_bank.jsonl` là 0.625 (25/40), trong khi C1 là 0. Reward train tăng chưa chứng minh đáp án đúng vì model có thể học cách tạo chuỗi khiến verifier yếu nhận nhầm. Inflation held-out: CHƯA ĐO. |
+| 7 · Khi nào chọn RLVR, SFT hay DPO? | RLVR phù hợp khi có thể kiểm chứng đầu ra bằng quy tắc hoặc công cụ (ví dụ phép tính tồn kho), và có thể tạo đủ bài để lấy reward. SFT phù hợp khi có ví dụ đầu vào–đầu ra chất lượng để bắt chước. DPO phù hợp khi có cặp câu trả lời được con người hoặc quy trình đáng tin cậy xếp hạng ưu tiên. Tín hiệu cần theo dõi lần lượt là tỷ lệ đúng của verifier và độ bao phủ bài, chất lượng/độ đa dạng của demonstration, và độ nhất quán/chất lượng của cặp preference. |
+| Khai báo AI | Có dùng ChatGPT/Codex để đọc hướng dẫn, triển khai code CP1–CP5 và chạy kiểm tra CPU. Đã đối chiếu code với hợp đồng trong docstring và các checkpoint công khai; run GPU và các kết luận thực nghiệm chưa được thực hiện. |
